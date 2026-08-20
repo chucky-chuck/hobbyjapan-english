@@ -12,6 +12,14 @@ out/
 .env.local
 .env.*.local
 
+# local AI / agent dirs — session memory can contain credentials
+.letta/
+.claude/
+.cursor/
+.codex/
+.gemini/
+.agents/
+
 # misc
 .DS_Store
 *.pem
