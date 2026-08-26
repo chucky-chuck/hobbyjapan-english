@@ -1,6 +1,5 @@
 'use client'
 
-import { useState } from 'react'
 import { type AmazonLink, AMAZON_REGION_LABELS } from '@/lib/amazon'
 import { TrackOutboundLink } from '@/components/TrackOutboundLink'
 
@@ -20,80 +19,95 @@ function AmazonIcon() {
 }
 
 export function AmazonBuyLinks({ links, slug, series, location }: AmazonBuyLinksProps) {
-  const defaultRegion = links.find((link) => link.region === 'US')?.region ?? links[0]?.region
-  const [activeRegion, setActiveRegion] = useState(defaultRegion)
-  const activeLink = links.find((link) => link.region === activeRegion) ?? links[0]
-
-  if (!activeLink) return null
-
+  const soleLink = links.length === 1 ? links[0] : null
   const isHero = location === 'hero'
-  const buttonStyle = isHero
-    ? {
-        display: 'inline-flex' as const,
-        alignItems: 'center' as const,
-        gap: 6,
-        background: 'var(--amazon)',
-        color: '#111',
-        fontWeight: 700,
-        fontSize: '0.85rem',
-        padding: '10px 18px',
-        borderRadius: 3,
-      }
-    : {
-        display: 'flex' as const,
-        alignItems: 'center' as const,
-        justifyContent: 'center' as const,
-        gap: 8,
-        background: '#ff9900',
-        color: '#111',
-        fontWeight: 700,
-        fontSize: '0.88rem',
-        padding: '11px 0',
-        borderRadius: 4,
-      }
 
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+  if (links.length === 0) return null
+
+  if (soleLink) {
+    const buttonStyle = isHero
+      ? {
+          display: 'inline-flex' as const,
+          alignItems: 'center' as const,
+          gap: 6,
+          background: 'var(--amazon)',
+          color: '#111',
+          fontWeight: 700,
+          fontSize: '0.85rem',
+          padding: '10px 18px',
+          borderRadius: 3,
+        }
+      : {
+          display: 'flex' as const,
+          alignItems: 'center' as const,
+          justifyContent: 'center' as const,
+          gap: 8,
+          background: '#ff9900',
+          color: '#111',
+          fontWeight: 700,
+          fontSize: '0.88rem',
+          padding: '11px 0',
+          borderRadius: 4,
+        }
+
+    return (
       <TrackOutboundLink
-        href={activeLink.url}
+        href={soleLink.url}
         target="_blank"
         rel="noopener noreferrer"
         event="Amazon Click"
-        eventData={{ slug, series, location, region: activeLink.region }}
+        eventData={{ slug, series, location, region: soleLink.region }}
         style={buttonStyle}
       >
         <AmazonIcon />
-        Buy on Amazon ({activeLink.region})
+        Buy on Amazon
       </TrackOutboundLink>
+    )
+  }
 
-      {links.length > 1 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-          {links.map((link) => {
-            const isActive = link.region === activeLink.region
-            return (
-              <button
-                key={link.region}
-                type="button"
-                onClick={() => setActiveRegion(link.region)}
-                title={AMAZON_REGION_LABELS[link.region]}
-                style={{
-                  fontSize: '0.68rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.04em',
-                  padding: '4px 8px',
-                  borderRadius: 3,
-                  border: `1px solid ${isActive ? '#ff9900' : '#555'}`,
-                  background: isActive ? 'rgba(255, 153, 0, 0.15)' : 'transparent',
-                  color: isActive ? '#ff9900' : 'var(--text-muted)',
-                  cursor: 'pointer',
-                }}
-              >
-                {link.region}
-              </button>
-            )
-          })}
-        </div>
-      )}
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <p
+        style={{
+          fontSize: '0.68rem',
+          fontWeight: 700,
+          letterSpacing: '0.08em',
+          textTransform: 'uppercase',
+          color: 'var(--text-muted)',
+          margin: 0,
+        }}
+      >
+        Buy on Amazon
+      </p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+        {links.map((link) => (
+          <TrackOutboundLink
+            key={link.region}
+            href={link.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            event="Amazon Click"
+            eventData={{ slug, series, location, region: link.region }}
+            title={AMAZON_REGION_LABELS[link.region]}
+            aria-label={`Buy on Amazon ${AMAZON_REGION_LABELS[link.region]}`}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: isHero ? '0.72rem' : '0.75rem',
+              fontWeight: 700,
+              letterSpacing: '0.04em',
+              padding: isHero ? '6px 10px' : '8px 12px',
+              borderRadius: 3,
+              background: 'var(--amazon, #ff9900)',
+              color: '#111',
+              minWidth: isHero ? 40 : 44,
+            }}
+          >
+            {link.region}
+          </TrackOutboundLink>
+        ))}
+      </div>
     </div>
   )
 }
