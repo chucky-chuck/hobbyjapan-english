@@ -16,7 +16,7 @@ export default function Header() {
           />
           <div>
             <div style={{ fontSize: '1rem', fontWeight: 700, letterSpacing: '0.05em', color: '#c8a84b' }}>
-              HOBBY JAPAN CO., LTD.
+              HOBBY JAPAN
             </div>
             <div style={{ fontSize: '0.75rem', color: '#999', letterSpacing: '0.04em' }}>
               Japanese Publisher specialized in Hobbies
