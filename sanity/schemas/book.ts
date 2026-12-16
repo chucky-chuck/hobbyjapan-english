@@ -52,7 +52,7 @@ export const bookSchema = defineType({
       type: 'boolean',
       initialValue: false,
       description:
-        'Show as an incoming title before release. Also set automatically when Release Date is in the future.',
+        'Keep ON until you are ready to go live with Amazon links. While ON, the book stays in Incoming even on release day. Turn OFF and Publish when links are ready.',
     }),
     defineField({
       name: 'isNew',

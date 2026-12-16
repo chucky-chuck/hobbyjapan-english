@@ -5,7 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { type Book } from '@/sanity/queries'
 import { ALL_SERIES, seriesColor, seriesPath } from '@/lib/series'
-import { formatReleaseDate, isIncoming, pickFeaturedBook } from '@/lib/dates'
+import { formatReleaseDate, isIncoming, pickFeaturedBook, shouldShowAmazon } from '@/lib/dates'
 import { primaryAmazonUrl, resolveAmazonLinks } from '@/lib/amazon'
 import { TrackOutboundLink } from '@/components/TrackOutboundLink'
 import { AmazonBuyLinks } from '@/components/AmazonBuyLinks'
@@ -143,7 +143,7 @@ function HeroSection({ book }: { book: Book }) {
   const incoming = isIncoming(book)
   const amazonLinks = resolveAmazonLinks(book.amazonLinks, book.amazonUrl)
   const amazonUrl = primaryAmazonUrl(book.amazonLinks, book.amazonUrl)
-  const showAmazon = !incoming && (amazonLinks.length > 0 || amazonUrl)
+  const showAmazon = shouldShowAmazon(book)
   return (
     <div style={{
       background: 'linear-gradient(135deg, #0d0d0d 0%, #1e1510 100%)',

@@ -2,9 +2,9 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { getAllBooks, getBook, getAdjacentBooks, getRelatedBooks } from '@/sanity/queries'
-import { formatReleaseDate, isIncoming } from '@/lib/dates'
+import { formatReleaseDate, isIncoming, shouldShowAmazon } from '@/lib/dates'
 import { seriesColor, seriesPath } from '@/lib/series'
-import { getSiteUrl } from '@/lib/site'
+import { getSiteUrl, SITE_NAME } from '@/lib/site'
 import { primaryAmazonUrl, resolveAmazonLinks } from '@/lib/amazon'
 import { TrackOutboundLink } from '@/components/TrackOutboundLink'
 import { AmazonBuyLinks } from '@/components/AmazonBuyLinks'
@@ -37,6 +37,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description,
       type: 'book',
       images: coverImages,
+      url: `/books/${slug}`,
+      siteName: SITE_NAME,
     },
     twitter: {
       card: 'summary_large_image',
@@ -58,6 +60,9 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
   const amazonLinks = resolveAmazonLinks(book.amazonLinks, book.amazonUrl)
   const amazonUrl = primaryAmazonUrl(book.amazonLinks, book.amazonUrl)
   const incoming = isIncoming(book)
+  const showAmazon = shouldShowAmazon(book)
+  const siteUrl = getSiteUrl()
+  const catalogUrl = `${siteUrl}/books/${slug}`
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -67,7 +72,15 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
     ...(book.description && { description: book.description }),
     ...(book.cover?.asset?.url && { image: book.cover.asset.url }),
     ...(book.releaseDate && { datePublished: book.releaseDate }),
-    ...(amazonUrl && !incoming && { url: amazonUrl }),
+    url: catalogUrl,
+    ...(amazonUrl && showAmazon && { sameAs: [amazonUrl] }),
+    ...(showAmazon && amazonUrl && {
+      offers: {
+        '@type': 'Offer',
+        url: amazonUrl,
+        availability: 'https://schema.org/InStock',
+      },
+    }),
     ...(incoming && book.releaseDate && {
       offers: {
         '@type': 'Offer',
@@ -77,11 +90,9 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
     }),
     author: { '@type': 'Organization', name: 'Hobby Japan' },
     publisher: { '@type': 'Organization', name: 'Hobby Japan' },
-    bookFormat: 'https://schema.org/Paperback',
+    bookFormat: 'https://schema.org/EBook',
     inLanguage: 'en',
   }
-
-  const siteUrl = getSiteUrl()
 
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
@@ -134,7 +145,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
             <div style={{ aspectRatio: '5/7', background: '#2e2e2e', borderRadius: 6 }} />
           )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 20 }}>
-            {!incoming && amazonLinks.length > 0 && (
+            {showAmazon && amazonLinks.length > 0 && (
               <AmazonBuyLinks
                 links={amazonLinks}
                 slug={slug}
@@ -142,7 +153,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
                 location="detail"
               />
             )}
-            {incoming && (
+            {incoming && !showAmazon && (
               <p className="incoming-detail-notice">
                 {book.releaseDate ? (
                   <>Available <strong>{formatReleaseDate(book.releaseDate)}</strong></>

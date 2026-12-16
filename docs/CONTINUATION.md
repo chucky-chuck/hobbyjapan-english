@@ -1,6 +1,6 @@
 # Hobby Japan English Site — Agent Handoff
 
-**Last updated:** 2026-06-19  
+**Last updated:** 2026-06-25  
 **Purpose:** Let a future agent/session continue the site improvement work without re-discovering context.
 
 ---
@@ -25,11 +25,14 @@
 
 Official English catalog for Hobby Japan publications (Gunpla / model kit books). Main flows:
 
-1. **Homepage** — featured hero + series filter chips + publication grid
-2. **Book detail** — `/books/[slug]` with cover, description, Amazon CTA, optional PDF preview, related books, prev/next navigation
-3. **Sanity Studio** — `/studio` (blocked in `robots.ts`)
+1. **Homepage** — featured hero + **Incoming Publications** band (when pre-release titles exist) + series filter chips + publication grid
+2. **Incoming catalog** — `/incoming` lists all pre-release titles (grid, metadata, ItemList JSON-LD)
+3. **Book detail** — `/books/[slug]` with cover, description, Amazon CTA (hidden for incoming), optional PDF preview, related books, prev/next navigation
+4. **Sanity Studio** — `https://english.hobbyjapan.co.jp/studio` (also `http://localhost:3000/studio` in dev; blocked in `robots.ts`)
 
 Data comes from Sanity `book` documents. Sort order: pinned → `releaseDate` desc → legacy `order` field.
+
+**Incoming logic:** A book is incoming when `isIncoming === true` OR `releaseDate` is in the future. After the release date passes, it behaves as on-sale automatically (Amazon CTAs appear when links exist).
 
 ---
 
@@ -126,6 +129,26 @@ Label choice: **“Japanese Site”** reads naturally on the English publication
 
 **Not in this sprint:** full CSS refactor (Tailwind/modules), Sanity preview/draft mode, optional About page.
 
+### Sprint A + B — Incoming publications — shipped (commits `c0d757c`, `8af050f`)
+
+| Fix | File(s) |
+|-----|---------|
+| `isIncoming` field on Sanity `book` schema | `sanity/schemas/book.ts` |
+| `getIncomingBooks()` GROQ query | `sanity/queries.ts` |
+| Date helpers: `isIncoming()`, `pickFeaturedBook()`, `todayIsoDate()` | `lib/dates.ts` |
+| Homepage **Incoming Publications** horizontal band + “View all incoming →” | `components/IncomingSection.tsx`, `app/(site)/page.tsx` |
+| `/incoming` catalog page (metadata + ItemList JSON-LD) | `app/(site)/incoming/page.tsx`, `components/IncomingCatalog.tsx`, `components/IncomingBookCard.tsx` |
+| Gold **INCOMING** badge on grid cards | `components/IncomingBadge.tsx`, `components/CatalogInteractive.tsx` |
+| Hero prefers on-sale titles (pinned still wins) | `lib/dates.ts` → `pickFeaturedBook()`, catalog components |
+| Amazon CTAs hidden on incoming book detail | `app/(site)/books/[slug]/page.tsx` |
+| `/incoming` in sitemap + `llms.txt` when incoming books exist | `app/sitemap.ts`, `app/llms.txt/route.ts` |
+| Studio field order: Title → Subtitle → Series → Slug (was Slug first) | `sanity/schemas/book.ts` |
+| CORS helper script (token lacked admin scope — use dashboard instead) | `scripts/add-cors-origins.mjs` |
+
+**Editor docs:** `manual.html` — Section 9 (incoming workflow), Section 14 (CORS troubleshooting).
+
+**Production verified (2026-06-25):** Code pushed to `master`; Vercel auto-deploy. CORS for `https://english.hobbyjapan.co.jp` added manually in Sanity dashboard so production Studio can save titles.
+
 ---
 
 ## Remaining improvement plan
@@ -142,6 +165,14 @@ Prioritized from the original site analysis. Sprints 1–4 core items are done.
 | Analytics events | Done — `Amazon Click`, `PDF Download` via `@vercel/analytics` |
 | CSS refactor | Not started (large scope; defer) |
 | Sanity preview / draft mode | Not started |
+
+### Incoming publications — **done** (Sprint A + B)
+
+| Task | Status |
+|------|--------|
+| Pre-release catalog (`/incoming`, homepage band, badges) | Done |
+| `isIncoming` schema + date helpers | Done |
+| Studio field order + editor manual | Done |
 
 ### Future / optional
 
@@ -161,29 +192,37 @@ app/
   layout.tsx              # Root metadata, org + website JSON-LD, Analytics
   (site)/
     layout.tsx            # Skip link, Header + main#main-content + Footer
-    page.tsx              # Homepage: all publications (no query params)
+    page.tsx              # Homepage: hero + incoming band + catalog
+    incoming/page.tsx     # Pre-release catalog + metadata + JSON-LD
     series/[slug]/page.tsx # Per-series catalog + metadata
     loading.tsx           # Catalog skeleton
     error.tsx             # Sanity/fetch error boundary with retry
     not-found.tsx         # 404 with site chrome
     books/[slug]/page.tsx # Book detail + metadata + JSON-LD + related books
   not-found.tsx           # Fallback 404 (routes outside (site))
-  globals.css             # CSS variables, card/filter/header/skip-link/corporate-link styles
+  globals.css             # CSS variables, card/filter/header/incoming-badge styles
   sitemap.ts, robots.ts, llms.txt/route.ts
 components/
   Header.tsx              # Logo, Japanese Site link, social icons
   Footer.tsx
   CatalogView.tsx         # Server wrapper for catalog pages
   CatalogInteractive.tsx  # Client catalog: search, hero, filter, grid
+  IncomingBadge.tsx       # Gold INCOMING label on cards
+  IncomingSection.tsx     # Homepage horizontal incoming band
+  IncomingBookCard.tsx    # Card for incoming grid
+  IncomingCatalog.tsx     # Client wrapper for /incoming page
   TrackOutboundLink.tsx   # Outbound links with Vercel Analytics events
 lib/
   site.ts                 # getSiteUrl(), PRODUCTION_SITE_URL
   series.ts               # ALL_SERIES, SERIES_COLORS, SERIES_DESCRIPTIONS, seriesSlug/Path/FromSlug
-  dates.ts                # formatReleaseDate(), isComingSoon()
+  dates.ts                # formatReleaseDate(), isComingSoon(), isIncoming(), pickFeaturedBook(), todayIsoDate()
 sanity/
-  queries.ts              # getAllBooks, getBook, getAdjacentBooks, getRelatedBooks
-  schemas/book.ts         # CMS schema
+  queries.ts              # getAllBooks, getBook, getAdjacentBooks, getRelatedBooks, getIncomingBooks
+  schemas/book.ts         # CMS schema (isIncoming, field order)
+scripts/
+  add-cors-origins.mjs    # CORS helper — requires project admin token; use dashboard if 401
 vercel.json               # framework: nextjs only
+manual.html               # Editor manual (Studio, incoming, CORS)
 docs/
   CONTINUATION.md         # This handoff doc
 ```
@@ -193,14 +232,14 @@ docs/
 - **ISR:** `export const revalidate = 60` on dynamic pages
 - **Styling:** Mostly inline `style={{}}` for layout; interactive/hover states in `globals.css` — match gold/dark palette (`--accent: #c8a84b`, `--text-muted: #adadad`)
 - **Images:** Sanity CDN via `cover { asset->{ url } }`; `next.config.ts` allows `cdn.sanity.io`
-- **Featured book logic** (post–Sprint 1):
+- **Featured book logic** (post–incoming sprint):
 
 ```ts
-const isAll = !activeSeries || activeSeries === 'ALL'
-const catalog = isAll ? books : books.filter((b) => b.series === activeSeries)
-const featured = catalog[0] ?? null
-const gridBooks = catalog.slice(1)
+const featured = pickFeaturedBook(catalog) // prefers on-sale; pinned wins; skips incoming unless pinned
+const gridBooks = catalog.filter((b) => b._id !== featured?._id)
 ```
+
+- **Incoming detection:** `isIncoming(book)` — `book.isIncoming === true` OR future `releaseDate`
 
 - **Adjacent book nav** (post–Sprint 2): `prev` = newer release, `next` = older release (by `releaseDate` desc catalog order)
 
@@ -225,6 +264,17 @@ git push origin master # triggers Vercel auto-deploy
 - `NEXT_PUBLIC_SITE_URL` → `https://english.hobbyjapan.co.jp`
 - Sanity: project ID, dataset, API token (see `.env.local` — do not commit)
 
+### Sanity Studio & CORS (learned 2026-06-25)
+
+| Issue | Cause | Resolution |
+|------|-------|------------|
+| Studio shows **"Before you continue… add CORS origin"** on production | CORS only had Vercel preview + localhost, not `english.hobbyjapan.co.jp` | Sanity dashboard → project `n8uv823z` → API → CORS → add `https://english.hobbyjapan.co.jp` with **Allow credentials ON** |
+| Cannot type/save Title in Studio | Same CORS block | Same as above; hard-refresh `/studio` after saving CORS |
+| `scripts/add-cors-origins.mjs` returns 401 | `SANITY_API_TOKEN` lacks project admin / CORS scope | Configure CORS manually in dashboard (see `manual.html` Section 14) |
+
+**Production Studio URL:** https://english.hobbyjapan.co.jp/studio  
+**Sanity CORS settings:** https://www.sanity.io/manage/project/n8uv823z/api
+
 ### Auth gotchas (learned 2026-06-17)
 
 | Tool | Issue | Resolution |
@@ -239,19 +289,13 @@ git push origin master # triggers Vercel auto-deploy
 
 ---
 
-## Uncommitted local changes (as of 2026-06-18)
+## Uncommitted / local-only files (as of 2026-06-25)
 
-**Modified (not staged):**
+**Do not commit:** `.env.local`, `.vercel/`, `.claude/`, `.cursor/`, `.letta/`, `tsconfig.tsbuildinfo`, `.next/` cache, editor artifacts.
 
-- `.gitignore`
-- `scripts/migrate.mjs` — description typo fixes only; unrelated to site deploys
+**Editor-facing docs (commit when ready):** `manual.html`, `docs/CONTINUATION.md`
 
-**Untracked (review before committing):**
-
-- `app/favicon.ico`, `app/llms.txt/` (route may already exist in tree — verify)
-- `scripts/migrate-assets.mjs`, `scripts/patch-dates.mjs`, `scripts/patch-descriptions.mjs`
-- `manual.html`, `next-env.d.ts`
-- `.claude/`, `.cursor/`, `.letta/` — do not commit
+**Optional scripts (review before committing):** `scripts/add-cors-origins.mjs`, migration/patch scripts under `scripts/`
 
 ---
 
@@ -260,14 +304,17 @@ git push origin master # triggers Vercel auto-deploy
 After any deploy, verify:
 
 - [ ] https://english.hobbyjapan.co.jp/ loads
-- [ ] `/series/gundam-forward` → hero shows **IBO 10th Anniversary** (GUNDAM FORWARD), not 0080
+- [ ] `/incoming` loads when at least one incoming book is published (404 or empty state if none)
+- [ ] Incoming book shows gold **INCOMING** badge on homepage grid and `/incoming`
+- [ ] Incoming book detail: no Amazon buy button; shows coming-soon / release date
+- [ ] On-sale book detail: Amazon + PDF links work when fields are set
+- [ ] `/series/gundam-forward` → hero shows on-sale title (not incoming unless pinned)
 - [ ] `/?series=GUNDAM%20FORWARD` 301 → `/series/gundam-forward`
 - [ ] `/books/war-in-the-pocket` → title `… \| HOBBY JAPAN` (single suffix)
 - [ ] Breadcrumb “HJ MECHANICS” is clickable → `/series/hj-mechanics`
 - [ ] `/books/nonexistent-slug` → 404 page with header/footer (HTTP 404, not redirect)
-- [ ] Amazon + PDF links work on a book with those fields
 - [ ] Catalog search filters publications by title (e.g. "0080")
-- [ ] `/studio` still loads for editors
+- [ ] `https://english.hobbyjapan.co.jp/studio` loads; login works; can save Title after CORS configured
 - [ ] Grid cards show formatted release dates; hover/focus states work
 - [ ] Book detail shows “More in {series}” related books when applicable
 - [ ] Prev/next nav labels read “Newer release” / “Older release”
@@ -280,13 +327,15 @@ After any deploy, verify:
 
 The site was analyzed live at `http://localhost:3000` and via codebase review. Overall assessment: **solid foundation** (Sanity, SEO basics, `llms.txt`, OG image, analytics) with **URL structure and deeper SEO** as the main remaining gaps. Sprint 1 fixed confusing bugs (filter/hero mismatch, SEO inconsistencies, 404 behavior). Sprint 2 added UX polish and accessibility.
 
-**Suggested next action for the next agent:** Optional About page, Sanity preview/draft mode, or CSS refactor — otherwise site improvement backlog is largely complete.
+**Suggested next action for the next agent:** Publish incoming titles in Studio (e.g. GUNDAM FORWARD Vol. 21), verify `/incoming` after ISR; optional About page, Sanity preview/draft mode, or CSS refactor.
 
 ---
 
 ## Git history (relevant commits)
 
 ```
+8af050f Incoming publications: Studio field order, hero logic, sitemap/llms
+c0d757c Add incoming publications feature (schema, /incoming, badges, homepage band)
 6e97d6b Add Japanese Site link to header for hobbyjapan.co.jp
 ddf9a8b Polish catalog UX with hover states, release dates, related books, and a11y improvements
 5d35f2e Fix Vercel build: use Next.js framework preset instead of dist output

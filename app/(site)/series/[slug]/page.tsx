@@ -9,6 +9,7 @@ import {
   seriesPath,
   seriesSlug,
 } from '@/lib/series'
+import { SITE_NAME } from '@/lib/site'
 
 export const revalidate = 60
 
@@ -37,6 +38,8 @@ export async function generateMetadata({
       title: `${series} | HOBBY JAPAN English Publications`,
       description,
       type: 'website',
+      url: seriesPath(series),
+      siteName: SITE_NAME,
     },
     twitter: {
       card: 'summary_large_image',

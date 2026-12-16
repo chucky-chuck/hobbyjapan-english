@@ -40,7 +40,7 @@ const books = [
     coverUrl: 'https://static.wixstatic.com/media/37bf6a_755d0f91992f465bb41784c78474f2b4~mv2.jpg/v1/fill/w_308,h_392,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/HJ_Mechanics04_cover.jpg',
     amazonUrl: 'https://www.amazon.com/dp/B0GS5PJ23J/',
     pdfUrl: 'https://www.english.hobbyjapan.co.jp/_files/ugd/37bf6a_480873736bc1444ba193876904c1cdd7.pdf',
-    description: `This special volume of HJ Mechanics shines a spotlight on the beloved 1989 OVA series—a story set against the backdrop of colonial Christmas, told not through the eyes of heroes, but through soldiers and the machines they piloted. Featuring the full roster of mobile suits that defined the series—from the RX-78NT-1 Gundam "Alex" to the fearsome MS-18E Kämpfer, the late-war Zaku II FZ, and the Cyclops Team's amphibious units—this issue brings together some of Japan's finest builders to take each kit to the next level through meticulous modification, dynamic dioramas, and deep technical commentary.`,
+    description: `This special volume of HJ Mechanics shines a spotlight on the beloved 1989 OVA series—a story set against the backdrop of colonial Christmas, told not through the eyes of heroes, but through the eyes of a young civilian boy drawn into war alongside soldiers and the machines they piloted. Featuring the full roster of mobile suits that defined the series—from the RX-78NT-1 Gundam "Alex" to the fearsome MS-18E Kämpfer, the late-war Zaku II FZ, and the Cyclops Team's amphibious units—this issue brings together some of Japan's finest builders to take each kit to the next level through meticulous modification, dynamic dioramas, and deep technical commentary.`,
   },
   {
     slug: 'ibo2',
@@ -240,7 +240,7 @@ const books = [
     coverUrl: 'https://static.wixstatic.com/media/37bf6a_e15617d9aace4453adaabb4e7d3b0d9d~mv2.jpg/v1/fill/w_305,h_431,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/HJ_Mechanics04_cover.jpg',
     amazonUrl: 'https://www.amazon.com/dp/B0CHMKKDDT/',
     pdfUrl: 'https://www.english.hobbyjapan.co.jp/_files/ugd/37bf6a_5b338371e449442792f827ba216846d6.pdf',
-    description: `This edition of Gundam Forward focuses on Mobile Suit Gundam SEED, with its movie set to hit theaters this year. We'll provide an in-depth overview of the 2022 TV series and guide you through various building techniques from professional modelers.`,
+    description: `This edition of Gundam Forward focuses on Mobile Suit Gundam SEED, with its movie set to hit theaters this year. We'll provide an in-depth overview of the 2002 TV series and guide you through various building techniques from professional modelers.`,
   },
   {
     slug: 'gwitch-gunpla-beginnersguide',
