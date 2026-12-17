@@ -2,6 +2,12 @@
   "framework": "nextjs",
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "hobbyjapan-english.vercel.app" }],
+      "destination": "https://english.hobbyjapan.co.jp/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "hobbyjapan-english.vercel.app" }],
       "destination": "https://english.hobbyjapan.co.jp/:path*",
