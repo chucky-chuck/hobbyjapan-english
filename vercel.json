@@ -1,3 +1,11 @@
 {
-  "framework": "nextjs"
+  "framework": "nextjs",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "hobbyjapan-english.vercel.app" }],
+      "destination": "https://english.hobbyjapan.co.jp/:path*",
+      "permanent": true
+    }
+  ]
 }
