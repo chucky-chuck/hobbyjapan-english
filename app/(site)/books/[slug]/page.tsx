@@ -78,10 +78,13 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
       offers: {
         '@type': 'Offer',
         url: amazonUrl,
-        availability: 'https://schema.org/InStock',
+        availability: incoming
+          ? 'https://schema.org/PreOrder'
+          : 'https://schema.org/InStock',
+        ...(incoming && book.releaseDate && { availabilityStarts: book.releaseDate }),
       },
     }),
-    ...(incoming && book.releaseDate && {
+    ...(!showAmazon && incoming && book.releaseDate && {
       offers: {
         '@type': 'Offer',
         availability: 'https://schema.org/PreOrder',
@@ -153,7 +156,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
                 location="detail"
               />
             )}
-            {incoming && !showAmazon && (
+            {incoming && (
               <p className="incoming-detail-notice">
                 {book.releaseDate ? (
                   <>Available <strong>{formatReleaseDate(book.releaseDate)}</strong></>

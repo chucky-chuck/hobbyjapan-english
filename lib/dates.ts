@@ -40,16 +40,11 @@ export function isIncoming(book: BookReleaseInfo): boolean {
   return false
 }
 
-/** Amazon buy buttons: hidden while Incoming Publication is ON; otherwise allowed on/after release day (JST). */
+/** Amazon buy buttons: shown whenever Amazon links are present, including Incoming / pre-order titles. */
 export function shouldShowAmazon(
   book: BookReleaseInfo & { amazonUrl?: string; amazonLinks?: AmazonLink[] },
 ): boolean {
-  if (book.isIncoming === true) return false
-  const hasLinks =
-    Boolean(book.amazonUrl) || Boolean(book.amazonLinks && book.amazonLinks.length > 0)
-  if (!hasLinks) return false
-  if (book.releaseDate && book.releaseDate > todayIsoDate()) return false
-  return true
+  return Boolean(book.amazonUrl) || Boolean(book.amazonLinks && book.amazonLinks.length > 0)
 }
 
 /** Prefer on-sale titles for the hero; pinned always wins. */
